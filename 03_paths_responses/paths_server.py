@@ -125,7 +125,7 @@ def get_status(format: str = "json"):
         </ul>
         """
         # TODO: Return as HTML response
-        return Response(html_content, media_type="text/html")
+        return HTMLResponse(html_content, media_type="text/html")
         
     else:
         # TODO: Return JSON status (default)
