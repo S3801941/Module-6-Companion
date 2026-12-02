@@ -9,16 +9,21 @@ Hint: Start simple - just get a basic endpoint working, then add more!
 
 # TODO: Import FastAPI framework
 # Hint: from fastapi import FastAPI
+import fastapi
+from fastapi import FastAPI
 
 # TODO: Import any other modules you might need
 # Consider: What if you want to include timestamps or random responses?
+import datetime
+import random
 
 # TODO: Create your FastAPI application instance
 # Hint: app = FastAPI(title="Your Webhook Server", version="1.0.0")
-
+app = FastAPI(title="Test Webhook Server", version="1.0.0")
 
 # TODO: Create a root endpoint that responds to GET requests at "/"
 # Hint: Use @app.get("/") decorator
+@app.get("/")
 def read_root():
     """
     TODO: Return a simple greeting message as a dictionary
@@ -28,12 +33,14 @@ def read_root():
     Example return: {"message": "Welcome to my webhook server!"}
     """
     # TODO: Replace this with your own greeting
-    return {"message": "TODO: Add your greeting here"}
+    return {"message": "Hello World! Welcome to my webhook server.\nEnd of line."}
 
 
 # TODO: Create a webhook endpoint that responds to POST requests
 # Hint: Use @app.post("/webhook") decorator  
+@app.post("/webhook")
 def receive_webhook():
+    status = "received"
     """
     TODO: Create your first webhook endpoint!
     
@@ -45,12 +52,13 @@ def receive_webhook():
     Example return: {"status": "received", "message": "Webhook processed successfully"}
     """
     # TODO: Return a dictionary confirming the webhook was received
-    return {"status": "TODO", "message": "TODO: Add your webhook response"}
+    return {"status": f"{status}", "message": "Your webhook was processed successfully"}
 
 
 # TODO (Optional): Add a fun endpoint that returns something interesting
 # Ideas: Random network fact, ASCII art, current timestamp, etc.
 # Hint: Use @app.get("/fun") decorator
+@app.get("/fun")
 def fun_endpoint():
     """
     TODO: Make this endpoint return something fun!
@@ -63,11 +71,17 @@ def fun_endpoint():
     - Anything that shows personality!
     """
     # TODO: Make this fun and unique to you!
-    return {"message": "TODO: Add something fun here!"}
+    choices = [
+        "Did you know? The first computer virus was created in 1986.",
+        "ASCII art: ¯\\_(ツ)_/¯",
+        f"Current timestamp: {datetime.datetime.now()}",
+    ]
+    return {"message": f"Here's something fun for you: {random.choice(choices)}"}
 
 
 # TODO: Add a status/health check endpoint
 # Hint: Use @app.get("/health") decorator
+@app.get("/health")
 def health_check():
     """
     TODO: Create a health check endpoint
@@ -78,7 +92,7 @@ def health_check():
     Example return: {"status": "healthy", "service": "webhook-server"}
     """
     # TODO: Return health status information
-    return {"status": "TODO", "service": "webhook-server"}
+    return {"status": "healthy", "service": "webhook-server"}
 
 
 if __name__ == "__main__":
