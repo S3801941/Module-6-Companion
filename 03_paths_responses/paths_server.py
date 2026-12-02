@@ -12,12 +12,20 @@ Hint: Start with simple endpoints, then make them more creative!
 # Hint: from fastapi.responses import HTMLResponse
 # TODO: Import any other modules you need (random, datetime, etc.)
 
+from fastapi import FastAPI, Response
+from fastapi.responses import HTMLResponse
+import random
+import datetime
+
+
 # TODO: Create your FastAPI application instance
 # Hint: Add a title and description to make it professional
 
+app = FastAPI(title="Multi-Path Webhook Server", description="A webhook server with multiple creative endpoints")
 
 # TODO: Create a root endpoint that returns server information
 # Hint: @app.get("/")
+@app.get("/")
 def root():
     """
     TODO: Return basic information about your webhook server
@@ -30,14 +38,15 @@ def root():
     Make it welcoming and informative!
     """
     return {
-        "server": "TODO: Add server name",
-        "message": "TODO: Add welcome message",
-        "endpoints": "TODO: List your available endpoints"
+        "server": "Multi-Path Webhook Server",
+        "message": "Greetings. Welcome to the Multi-Path Webhook Server. I hope you enjoy exploring the various endpoints. I also want to let you know that this is highly experimental and for learning purposes.",
+        "endpoints": "The available endpoints are: /, /ascii, /status, /echo, /joke, /time, and /device/{device_type}"
     }
 
 
 # TODO: Create an ASCII art endpoint
 # Hint: @app.get("/ascii") 
+@app.get("/ascii")
 def ascii_art():
     """
     TODO: Return fun ASCII art related to networking or webhooks
@@ -53,21 +62,33 @@ def ascii_art():
     
     # TODO: Create your ASCII art (use triple quotes for multi-line)
     art = """
-    TODO: Add your creative ASCII art here!
-    
-    Ideas:
-    🌐 Network diagram
-    📡 Webhook flow  
-    🖥️  Server status
+    🌐  Network diagram
+    ┌─────────┐
+    │ Internet│
+    └────┬────┘ 
+         │
+    ┌────┴────┐
+    │ Router  │
+    └────┬────┘ 
+         │
+    ┌────┴────┐       ┌─────┐
+    │ Switch  │_______| AP  | ) ) ) ) ) )  Device
+    └────┬────┘       └─────┘
+         │
+    ┌────┴────┐
+    │ Server  │
+    └─────────┘
+
     """
     
     # TODO: Return as plain text response
     # Hint: return Response(art, media_type="text/plain")
-    pass
+    return Response(art, media_type="text/plain")
 
 
 # TODO: Create a status endpoint with query parameter support
 # Hint: @app.get("/status")
+@app.get("/status")
 def get_status(format: str = "json"):
     """
     TODO: Return server status in different formats
@@ -82,9 +103,7 @@ def get_status(format: str = "json"):
     if format == "ascii":
         # TODO: Return ASCII status art
         ascii_status = """
-        TODO: Create ASCII status display
-        
-        Example:
+
         ✅ SERVER STATUS ✅
         ==================
         🔋 Power: Good
@@ -92,7 +111,7 @@ def get_status(format: str = "json"):
         💾 Memory: Available
         """
         # TODO: Return as plain text
-        pass
+        return Response(ascii_status, media_type="text/plain")
         
     elif format == "html":
         # TODO: Return HTML status page
@@ -106,19 +125,20 @@ def get_status(format: str = "json"):
         </ul>
         """
         # TODO: Return as HTML response
-        pass
+        return Response(html_content, media_type="text/html")
         
     else:
         # TODO: Return JSON status (default)
         return {
-            "status": "TODO: Add status",
+            "status": "Healthy",
             "server": "webhook-server",
-            "endpoints_active": "TODO: Count or list active endpoints"
+            "endpoints_active": "We Currently have 7 active endpoints"
         }
 
 
 # TODO: Create an echo endpoint that reflects back what you send
 # Hint: @app.post("/echo")
+@app.post("/echo")
 def echo_webhook(data: dict):
     """
     TODO: Create an echo webhook that returns what you send it
@@ -130,14 +150,15 @@ def echo_webhook(data: dict):
     # from datetime import datetime
     
     return {
-        "echo": "TODO: Return the received data",
-        "received_at": "TODO: Add timestamp",
+        "echo": data,
+        "received_at": datetime.datetime.now(),
         "message": "Echo webhook received your data!"
     }
 
 
 # TODO: Create a random response endpoint  
 # Hint: @app.get("/random")
+@app.get("/random")
 def random_response():
     """
     TODO: Return a different response each time it's called
@@ -154,17 +175,18 @@ def random_response():
     
     # TODO: Create lists of random content
     responses = [
-        "TODO: Add random response 1",
-        "TODO: Add random response 2", 
-        "TODO: Add random response 3"
+        "If it is any other version, smoke'em if you got 'em.",
+        "A Bible text without context is pretext.", 
+        "Trying to use the NIV is like trying to shave with a banana."
     ]
     
     # TODO: Return a random choice
-    return {"message": "TODO: Return random.choice(responses)"}
+    return {"message": random.choice(responses)}
 
 
 # TODO: Create a path parameter endpoint
 # Hint: @app.get("/device/{device_type}")
+@app.get("/device/{device_type}")
 def device_info(device_type: str):
     """
     TODO: Return information based on the device type in the URL
@@ -179,15 +201,16 @@ def device_info(device_type: str):
     
     # TODO: Create device information based on device_type
     device_data = {
-        "router": "TODO: Add router info",
-        "switch": "TODO: Add switch info", 
-        "firewall": "TODO: Add firewall info"
+        "Access Point": "Ubiquiti UniFi AP",
+        "router": "Extreme 5420",
+        "switch": "Cisco Catalyst 9300", 
+        "firewall": "Palo Alto PA-220"
     }
     
     # TODO: Return appropriate device information
     return {
         "device_type": device_type,
-        "info": "TODO: Get info from device_data or default message"
+        "info": device_data.get(device_type, "Unknown device type")
     }
 
 
@@ -202,6 +225,19 @@ def device_info(device_type: str):
 # TODO: @app.get("/joke") - Network jokes
 # TODO: @app.get("/time") - Current time with ASCII art
 # TODO: @app.get("/calc/{subnet}") - Simple subnet info
+
+@app.get("/joke")
+def network_joke():
+    jokes = [
+        "Why did the router break up with the switch? It found a better connection.",
+        "Why did the network admin go broke? Too many bad packets.",
+        "Why did the computer get cold? It left its Windows open."
+    ]
+    return {"joke": random.choice(jokes)}
+
+@app.get("/time")
+def current_time():
+    return {"current_time": f"{datetime.datetime.now()}"}
 
 
 if __name__ == "__main__":
