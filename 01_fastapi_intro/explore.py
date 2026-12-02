@@ -20,13 +20,13 @@ def explore_fastapi_concepts():
     """
     
     # TODO: Write what you learned about FastAPI's speed
-    # Your answer: 
+    # Your answer: The call you when something changes, making it fast and efficient. FastAPI is built on Starlette and Pydantic, which provide high performance and automatic validation.
     
     # TODO: Write what you learned about automatic docs  
-    # Your answer:
+    # Your answer: FastAPI automatically generates interactive API documentation using Swagger UI and ReDoc, allowing developers to explore and test endpoints without additional setup.
     
     # TODO: Write what you learned about data validation
-    # Your answer:
+    # Your answer: FastAPI uses Pydantic models to automatically validate request data against defined schemas, ensuring data integrity and reducing boilerplate code.
     
     pass
 
@@ -39,13 +39,13 @@ def webhook_use_case_brainstorm():
     """
     
     # TODO: Scenario 1 - Device monitoring
-    scenario_1 = "When _____________ happens, webhook triggers _____________"
+    scenario_1 = "When a network device goes down happens, webhook triggers an alert to the admin"
     
     # TODO: Scenario 2 - Security event  
-    scenario_2 = "When _____________ happens, webhook triggers _____________"
+    scenario_2 = "When a security breach is detected happens, webhook triggers a firewall rule update"
     
     # TODO: Scenario 3 - Configuration management
-    scenario_3 = "When _____________ happens, webhook triggers _____________"
+    scenario_3 = "When a configuration change is made happens, webhook triggers a backup of the current configuration"
     
     # Print your scenarios when you're ready!
     print("My Webhook Scenarios:")
@@ -82,8 +82,8 @@ if __name__ == "__main__":
     
     # TODO: Uncomment each function as you complete the tasks
     
-    # explore_fastapi_concepts()
-    # webhook_use_case_brainstorm() 
-    # check_environment()
+    explore_fastapi_concepts()
+    webhook_use_case_brainstorm() 
+    check_environment()
     
     print("\n🎯 Next: Head to 02_first_server/ when you're ready to code!")
