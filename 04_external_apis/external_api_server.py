@@ -45,18 +45,21 @@ def get_dad_joke():
     try:
         # TODO: Make request to Dad Jokes API
         # Hint: response = requests.get("URL", headers={"Accept": "application/json"})
-        
+        response = requests.get("https://icanhazdadjoke.com/", headers={"Accept": "application/json"})
+
         # TODO: Check if request was successful
         # Hint: response.raise_for_status() or check response.status_code
+        response.raise_for_status()
         
         # TODO: Parse the JSON response
         # Hint: joke_data = response.json()
+        joke_data = response.json()
         
         # TODO: Return formatted response
         return {
             "webhook": "Dad Joke API Integration",
-            "joke": "TODO: Get joke from joke_data",
-            "joke_id": "TODO: Get id from joke_data", 
+            "joke": joke_data.get("joke"),
+            "joke_id": joke_data.get("id"), 
             "message": "Hope this brightens your day! 😄"
         }
         
@@ -86,7 +89,11 @@ def get_formatted_joke(format_style: str = "standard"):
     # TODO: Get joke from API (reuse logic from above)
     try:
         # TODO: Make API call
-        pass
+        response = requests.get("https://icanhazdadjoke.com/", headers={"Accept": "application/json"})
+        response.raise_for_status()
+        joke_data = response.json()
+        print(f"Response status code: {response.status_code}")
+
         
         if format_style == "ascii":
             # TODO: Return joke with ASCII art frame
@@ -94,7 +101,7 @@ def get_formatted_joke(format_style: str = "standard"):
             ╔══════════════════════════════════════╗
             ║           DAD JOKE ALERT!            ║
             ╠══════════════════════════════════════╣
-            ║ TODO: Insert joke here               ║
+            ║    {joke_data.get("joke")}           ║
             ╚══════════════════════════════════════╝
             """
             # TODO: Return as plain text or structured response
@@ -105,7 +112,7 @@ def get_formatted_joke(format_style: str = "standard"):
                 "packet_type": "JOKE_FRAME",
                 "source": "Dad Jokes API",
                 "destination": "Your Funny Bone",
-                "payload": "TODO: Insert joke here",
+                "payload": joke_data.get("joke"),
                 "checksum": "😄 VALID",
                 "ttl": "Until next reboot"
             }
