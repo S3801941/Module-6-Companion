@@ -12,12 +12,23 @@ Hint: Always handle API failures gracefully - external services can be unreliabl
 # Hint: import requests (for making HTTP requests)
 # TODO: Import any other modules you might need (datetime, json, etc.)
 
+from fastapi import FastAPI, HTTPException
+import requests
+import datetime
+import json
+
 # TODO: Create your FastAPI application
 # Hint: Add a good title and description about API integration
 
+app = FastAPI(
+    title="External API Integration",
+    description="APIs that integrate with external services like the Dad Jokes API",
+    version="1.0.0"
+)
 
 # TODO: Create a simple dad joke endpoint
 # Hint: @app.get("/joke")
+@app.get("/joke")
 def get_dad_joke():
     """
     TODO: Call the Dad Jokes API and return a joke
@@ -59,6 +70,7 @@ def get_dad_joke():
 
 # TODO: Create a formatted joke endpoint with query parameters
 # Hint: @app.get("/joke/formatted")
+@app.get("/joke/formatted")
 def get_formatted_joke(format_style: str = "standard"):
     """
     TODO: Get a dad joke and format it based on query parameter
@@ -112,6 +124,7 @@ def get_formatted_joke(format_style: str = "standard"):
 
 # TODO: Create a network alert webhook that includes a mood booster
 # Hint: @app.post("/network-alert")
+@app.post("/network-alert")
 def network_alert_with_mood_booster(alert_data: dict):
     """
     TODO: Process network alerts and add a dad joke to boost team morale
@@ -153,6 +166,7 @@ def network_alert_with_mood_booster(alert_data: dict):
 
 # TODO: Create a multi-API endpoint (advanced)
 # Hint: @app.get("/network-status-deluxe")
+@app.get("/network-status-deluxe")
 def deluxe_network_status():
     """
     TODO: Create an endpoint that combines multiple data sources
@@ -191,6 +205,7 @@ def deluxe_network_status():
 
 # TODO: Create an API health check endpoint
 # Hint: @app.get("/api-health")
+@app.get("/api-health")
 def check_api_health():
     """
     TODO: Check if external APIs are reachable
