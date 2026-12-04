@@ -107,11 +107,26 @@ def get_interface_status():
         
         # TODO: Optional - Parse output into structured format
         # For now, just return the raw output, but consider parsing later!
-
+        interfaces = []
+        lines = interface_output.split('\n')[1:]  # Skip header
+        for line in lines:
+            if line.strip():
+                parts = line.split()
+                if len(parts) >= 6:
+                    interface_data = {
+                        "interface": parts[0],
+                        "ip_address": parts[1],
+                        "ok": parts[2],
+                        "method": parts[3],
+                        "status": parts[4],
+                        "protocol": parts[5]
+                    }
+                    interfaces.append(interface_data)
         return {
             "webhook": "Interface Status Retrieved",
             "command": "show ip interface brief",
-            "interfaces": interface_output,
+            "interfaces_raw": interface_output,
+            "interfaces": interfaces,
             "device": DEVNET_DEVICE['host'],
             "status": "success"
         }
@@ -240,6 +255,7 @@ def network_diagnostics(issue_data: dict):
             "diagnostics_run": len(commands),
             "results": diagnostic_results,
             "device": DEVNET_DEVICE['host'],
+            "interfaces": affected_interface,
             "status": "success"
         }
         
@@ -277,7 +293,7 @@ def device_health_check():
     health_report = {
         "webhook": "Device Health Check",
         "device": DEVNET_DEVICE['host'],
-        "timestamp": datetime.now().isoformat(),
+        "timestamp": datetime.datetime.now().isoformat(),
         "overall_status": "unknown",
         "checks": {}
     }
