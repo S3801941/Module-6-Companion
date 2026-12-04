@@ -26,8 +26,8 @@ import yaml
 app = FastAPI(title="Network Operations Webhook Server")
 # DevNet Always-On Sandbox Device (safe to use!)
 DEVNET_DEVICE = {
-    'device_type': 'cisco_ios_xe',
-    'host': 'sandbox-iosxe-latest-1.cisco.com',
+    'device_type': 'cisco_xe',
+    'host': '10.10.20.48',
     'username': 'developer',
     'password': 'C1sco12345',
     # TODO: Add any additional connection parameters you might need
