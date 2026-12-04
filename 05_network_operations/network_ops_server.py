@@ -14,10 +14,16 @@ Hint: Always handle network connection failures gracefully!
 # Hint: from netmiko import ConnectHandler
 # TODO: Import any other modules (os for env vars, yaml for config, etc.)
 
+from fastapi import FastAPI, HTTPException
+from netmiko import ConnectHandler
+import datetime
+import os
+import yaml
+
 # TODO: Create your FastAPI application
 # Hint: Add a title about network automation capabilities
 
-
+app = FastAPI(title="Network Operations Webhook Server")
 # DevNet Always-On Sandbox Device (safe to use!)
 DEVNET_DEVICE = {
     'device_type': 'cisco_ios_xe',
@@ -26,6 +32,8 @@ DEVNET_DEVICE = {
     'password': 'C1sco12345',
     # TODO: Add any additional connection parameters you might need
     # Hint: 'timeout': 30, 'session_timeout': 60
+    'timeout': 30,
+    'session_timeout': 60
 }
 
 # TODO: Alternative device for testing (comment out if not available)
@@ -39,6 +47,7 @@ DEVNET_DEVICE = {
 
 # TODO: Create a basic device information endpoint
 # Hint: @app.get("/device/info")
+@app.get("/device/info")
 def get_device_info():
     """
     TODO: Connect to DevNet device and get basic information
@@ -51,17 +60,19 @@ def get_device_info():
         # TODO: Connect to device using Netmiko
         # Hint: with ConnectHandler(**DEVNET_DEVICE) as net_connect:
         
+        with ConnectHandler(**DEVNET_DEVICE) as net_connect:
+            version_output = net_connect.send_command('show version')
         # TODO: Execute 'show version' command
         # Hint: version_output = net_connect.send_command('show version')
         
         # TODO: Return formatted webhook response
         return {
             "webhook": "Device Information Retrieved",
-            "device_host": "TODO: Get from DEVNET_DEVICE",
+            "device_host": DEVNET_DEVICE['host'],
             "command_executed": "show version",
-            "device_output": "TODO: Return version_output", 
+            "device_output": version_output, 
             "status": "success",
-            "timestamp": "TODO: Add current timestamp if desired"
+            "timestamp": str(datetime.datetime.now())
         }
         
     except Exception as e:
@@ -77,6 +88,7 @@ def get_device_info():
 
 # TODO: Create an interface status endpoint  
 # Hint: @app.get("/device/interfaces")
+@app.get("/device/interfaces")
 def get_interface_status():
     """
     TODO: Get interface status from network device
@@ -88,16 +100,18 @@ def get_interface_status():
     try:
         # TODO: Connect to device
         
+        with ConnectHandler(**DEVNET_DEVICE) as net_connect:
+            interface_output = net_connect.send_command('show ip interface brief')
         # TODO: Execute 'show ip interface brief' 
         # Hint: interface_output = net_connect.send_command('show ip interface brief')
         
         # TODO: Optional - Parse output into structured format
         # For now, just return the raw output, but consider parsing later!
-        
+
         return {
             "webhook": "Interface Status Retrieved",
             "command": "show ip interface brief",
-            "interfaces": "TODO: Return interface_output or parsed data",
+            "interfaces": interface_output,
             "device": DEVNET_DEVICE['host'],
             "status": "success"
         }
@@ -111,6 +125,7 @@ def get_interface_status():
 
 # TODO: Create a custom command endpoint
 # Hint: @app.post("/device/command")  
+@app.post("/device/command")
 def execute_custom_command(command_data: dict):
     """
     TODO: Execute any show command via webhook parameter
@@ -125,7 +140,7 @@ def execute_custom_command(command_data: dict):
     """
     
     # TODO: Extract command from request data
-    command = "TODO: Get command from command_data"
+    command = command_data.get("command", "")
     
     # TODO: Validate command is safe (starts with 'show')
     if not command.lower().startswith('show'):
@@ -137,12 +152,14 @@ def execute_custom_command(command_data: dict):
     
     try:
         # TODO: Connect and execute the command
+        with ConnectHandler(**DEVNET_DEVICE) as net_connect:
+            command_output = net_connect.send_command(command)
         # TODO: Return formatted response with command output
         
         return {
             "webhook": "Custom Command Executed",
             "command": command,
-            "output": "TODO: Return command output",
+            "output": command_output,
             "device": DEVNET_DEVICE['host'],
             "status": "success"
         }
@@ -157,6 +174,7 @@ def execute_custom_command(command_data: dict):
 
 # TODO: Create a network diagnostics webhook
 # Hint: @app.post("/network/diagnose")
+@app.post("/network/diagnose")
 def network_diagnostics(issue_data: dict):
     """
     TODO: Run comprehensive diagnostics based on issue type
@@ -171,8 +189,9 @@ def network_diagnostics(issue_data: dict):
     Run different commands based on issue_type!
     """
     
-    issue_type = "TODO: Get from issue_data"
-    description = "TODO: Get from issue_data"
+    issue_type = issue_data.get("issue_type", "")
+    description = issue_data.get("description", "")
+    affected_interface = issue_data.get("affected_interface", "")
     
     # TODO: Define diagnostic commands based on issue type
     if issue_type == "connectivity":
@@ -197,10 +216,16 @@ def network_diagnostics(issue_data: dict):
         commands = ["show version"]  # Default command
     
     # TODO: Execute diagnostic commands
+
     diagnostic_results = []
     
     try:
         # TODO: Connect to device
+        with ConnectHandler(**DEVNET_DEVICE) as net_connect:
+            for command in commands:
+                output = net_connect.send_command(command)
+                diagnostic_results.append({"command": command, "output": output})
+
         # TODO: Execute each command in the commands list
         # TODO: Collect results
         
@@ -213,7 +238,7 @@ def network_diagnostics(issue_data: dict):
             "issue_type": issue_type,
             "issue_description": description,
             "diagnostics_run": len(commands),
-            "results": "TODO: Return diagnostic_results",
+            "results": diagnostic_results,
             "device": DEVNET_DEVICE['host'],
             "status": "success"
         }
@@ -228,6 +253,7 @@ def network_diagnostics(issue_data: dict):
 
 # TODO: Create a device health check endpoint
 # Hint: @app.get("/device/health")
+@app.get("/device/health")
 def device_health_check():
     """
     TODO: Run multiple commands to assess overall device health
@@ -251,13 +277,17 @@ def device_health_check():
     health_report = {
         "webhook": "Device Health Check",
         "device": DEVNET_DEVICE['host'],
-        "timestamp": "TODO: Add timestamp",
+        "timestamp": datetime.now().isoformat(),
         "overall_status": "unknown",
         "checks": {}
     }
     
     try:
         # TODO: Connect to device
+        with ConnectHandler(**DEVNET_DEVICE) as net_connect:
+            for check_name, command in health_commands.items():
+                output = net_connect.send_command(command)
+                health_report["checks"][check_name] = {"command": command, "output": output, "status": "success"}
         # TODO: Execute each health command
         # TODO: Collect results for each check
         
@@ -284,6 +314,18 @@ def device_health_check():
 # - @app.post("/device/ping") - Execute ping from device
 # - @app.get("/device/logs") - Show recent logs
 
+@app.get("/device/routing")
+def get_routing_table():
+    """
+    Show the device's routing table.
+    """
+    try:
+        with ConnectHandler(**DEVNET_DEVICE) as net_connect:
+            output = net_connect.send_command("show ip route")
+        return {"webhook": "Routing Table", "device": DEVNET_DEVICE['host'], "output": output, "status": "success"}
+    except Exception as e:
+        return {"webhook": "Routing Table", "device": DEVNET_DEVICE['host'], "error": f"Failed to get routing table: {str(e)}", "status": "error"}
+
 
 # TODO: Helper function for parsing interface output (Advanced)
 def parse_interface_brief(output):
@@ -298,11 +340,22 @@ def parse_interface_brief(output):
     # TODO: Return list of interface dictionaries
     
     interfaces = []
-    # lines = output.split('\n')[1:]  # Skip header
-    # for line in lines:
-    #     if line.strip():
-    #         # Parse interface data from line
-    #         # Add to interfaces list
+    lines = output.split('\n')[1:]  # Skip header
+    for line in lines:
+        if line.strip():
+            # Parse interface data from line
+            parts = line.split()
+            if len(parts) >= 6:
+                interface_data = {
+                    "interface": parts[0],
+                    "ip_address": parts[1],
+                    "ok": parts[2],
+                    "method": parts[3],
+                    "status": parts[4],
+                    "protocol": parts[5]
+                }
+                # Add to interfaces list
+                interfaces.append(interface_data)   
     
     return interfaces
 
