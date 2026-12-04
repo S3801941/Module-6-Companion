@@ -13,6 +13,7 @@ Hint: Always handle API failures gracefully - external services can be unreliabl
 # TODO: Import any other modules you might need (datetime, json, etc.)
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import PlainTextResponse
 import requests
 import datetime
 import json
@@ -50,6 +51,7 @@ def get_dad_joke():
         # TODO: Check if request was successful
         # Hint: response.raise_for_status() or check response.status_code
         response.raise_for_status()
+        print(f"Response status code: {response.status_code}")
         
         # TODO: Parse the JSON response
         # Hint: joke_data = response.json()
@@ -105,6 +107,7 @@ def get_formatted_joke(format_style: str = "standard"):
             ╚══════════════════════════════════════╝
             """
             # TODO: Return as plain text or structured response
+            return PlainTextResponse(formatted_joke)
             
         elif format_style == "network":
             # TODO: Return joke with network-themed formatting
@@ -120,7 +123,7 @@ def get_formatted_joke(format_style: str = "standard"):
         else:  # standard format
             # TODO: Return standard formatted joke
             return {
-                "joke": "TODO: Insert joke here",
+                "joke": joke_data.get("joke"),
                 "format": "standard",
                 "api_source": "icanhazdadjoke.com"
             }
@@ -150,17 +153,19 @@ def network_alert_with_mood_booster(alert_data: dict):
     # TODO: Process the network alert
     alert_response = {
         "alert_processed": True,
-        "device": "TODO: Get from alert_data",
-        "severity": "TODO: Get from alert_data", 
-        "status": "Alert received and logged",
-        "processed_at": "TODO: Add current timestamp"
+        "device": alert_data.get("device", ""),
+        "severity": alert_data.get("severity", "Warning"), 
+        "status": alert_data.get("message", "Port 1 flapping"),
+        "processed_at": datetime.datetime.now()
     }
     
     # TODO: Add team morale booster (dad joke)
     try:
         # TODO: Call dad jokes API
         # TODO: Add joke to alert_response
-        alert_response["team_morale_booster"] = "TODO: Add joke here"
+
+        joke_data = requests.get("https://icanhazdadjoke.com/", headers={"Accept": "application/json"}).json()
+        alert_response["team_morale_booster"] = joke_data.get("joke")
         alert_response["morale_message"] = "Alert handled! Here's something to smile about:"
         
     except Exception as e:
@@ -191,13 +196,13 @@ def deluxe_network_status():
     server_info = {
         "server_name": "Webhook Server Deluxe",
         "status": "operational", 
-        "endpoints_active": "TODO: Count your endpoints"
+        "endpoints_active": len(app.routes)  # Count the number of active endpoints
     }
     
     # TODO: Get external data (dad joke)
     try:
         # TODO: Call dad jokes API
-        mood_booster = "TODO: Get joke from API"
+        mood_booster = requests.get("https://icanhazdadjoke.com/", headers={"Accept": "application/json"}).json().get("joke")
     except:
         mood_booster = "API unavailable, but your network skills are still amazing!"
     
@@ -206,7 +211,7 @@ def deluxe_network_status():
         "network_overview": server_info,
         "team_mood_boost": mood_booster,
         "status_summary": "All systems nominal, team morale high!",
-        "generated_at": "TODO: Add timestamp"
+        "generated_at": datetime.datetime.now()
     }
 
 
@@ -231,18 +236,21 @@ def check_api_health():
         # TODO: Make a quick test request
         # Hint: Set a short timeout for fast health checks
         # response = requests.get("URL", timeout=3)
-        
+        response = requests.get("https://icanhazdadjoke.com/", headers={"Accept": "application/json"}, timeout=3)
+        response.raise_for_status()  # Raise an exception for HTTP errors
+        res = response.json()
+
         health_report["external_apis"]["dad_jokes"] = {
-            "status": "TODO: healthy or unhealthy",
-            "response_time": "TODO: Measure if you want",
-            "last_checked": "TODO: Current timestamp"
+            "status": "healthy" if res.get("joke") else "unhealthy",
+            "response_time": response.elapsed.total_seconds(),
+            "last_checked": datetime.datetime.now()
         }
         
     except Exception as e:
         health_report["external_apis"]["dad_jokes"] = {
             "status": "unhealthy",
             "error": str(e),
-            "last_checked": "TODO: Current timestamp"
+            "last_checked": datetime.datetime.now()
         }
     
     return health_report
@@ -254,6 +262,29 @@ def check_api_health():
 # - Random quote API for inspiration
 # - Network status from a fake monitoring API
 # - Combine multiple joke APIs for variety
+
+@app.get("/weather")
+def get_weather():
+    try:
+        response = requests.get("https://api.open-meteo.com/v1/forecast?latitude=35&longitude=139&current_weather=true", timeout=3)
+        response.raise_for_status()
+        weather_data = response.json()
+        
+        temp = weather_data.get("current_weather", {}).get("temperature")
+        temp_unit = weather_data.get("current_weather_units", {}).get("temperature")
+        windspeed = weather_data.get("current_weather", {}).get("windspeed")
+        windspeed_unit = weather_data.get("current_weather_units", {}).get("windspeed")
+        
+        return {
+            "temperature": f"{temp}{temp_unit}" if temp and temp_unit else None,
+            "windspeed": f"{windspeed}{windspeed_unit}" if windspeed and windspeed_unit else None,
+            "last_checked": str(datetime.datetime.now())
+        }
+    except Exception as e:
+        return {
+            "error": str(e),
+            "last_checked": str(datetime.datetime.now())
+        }
 
 
 if __name__ == "__main__":
